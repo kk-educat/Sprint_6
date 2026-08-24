@@ -1,12 +1,12 @@
-from selenium.webdriver.support import expected_conditions as ec
-from selenium.webdriver.support.wait import WebDriverWait
 from selenium.common.exceptions import ElementClickInterceptedException
 import allure
 
 import locators.main_page_locators as mp_locators
+from pages.base_page import BasePage
 
 
-class MainPage:
+# класс MainPage, помимо явно описанных методов, наследует методы класса BasePage
+class MainPage(BasePage):
 
     # ссылка на главную страницу сервися Я.Самокат
     MAIN_PAGE_LINK = 'https://qa-scooter.praktikum-services.ru/'
@@ -29,21 +29,17 @@ class MainPage:
 
     @allure.step('Закрываем всплывающее окно-предупреждение о сборе cookies')
     def accept_cookies(self):
-        # ожидаем появления предупреждения
-        # (метод visibility_of_element_located принимает на вход кортеж, поэтому распаковка при помощи * не нужна)
-        cookies_btn = WebDriverWait(self.driver, 5).until(ec.visibility_of_element_located(mp_locators.COOKIES_BUTTON))
-        # кликаем по кнопке "Да все привыкли"
+        cookies_btn = self.find_locator_and_wait_visibility(mp_locators.COOKIES_BUTTON)
         cookies_btn.click()
 
     @allure.step('Ожидаем, когда страница загрузится и вопрос появится на странице')
     def wait_question(self, question_number):
-        WebDriverWait(self.driver, 5).until(
-            ec.visibility_of_element_located((mp_locators.QUESTION[0], mp_locators.QUESTION[1].format(question_number))))
+        self.find_locator_and_wait_visibility((mp_locators.QUESTION[0], mp_locators.QUESTION[1].format(question_number)))
     
     @allure.step('Скроллим к нужному вопросу')
     def scroll_to_question(self, question_number):
         question = self.driver.find_element(mp_locators.QUESTION[0], mp_locators.QUESTION[1].format(question_number))
-        self.driver.execute_script("arguments[0].scrollIntoView();", question)
+        self.scroll_to_element(question)
 
     @allure.step('Открываем ответ нажатием на вопрос')
     def click_question(self, question_number):
@@ -51,12 +47,11 @@ class MainPage:
         try:
             question.click() # пытаемся кликнуть по вопросу
         except ElementClickInterceptedException:
-            self.driver.execute_script("arguments[0].click();", question) # если не получилось, кликаем через java script
+            self.js_click_on_element(question) # если не получилось, кликаем через java script
 
     @allure.step('Ожидаем, когда текст ответа будет виден на странице')
     def wait_answer(self, answer_number):
-        WebDriverWait(self.driver, 5).until(
-            ec.visibility_of_element_located((mp_locators.ANSWER[0], mp_locators.ANSWER[1].format(answer_number))))
+        self.find_locator_and_wait_visibility((mp_locators.ANSWER[0], mp_locators.ANSWER[1].format(answer_number)))
 
     @allure.step('Получаем текст ответа на вопрос')
     def get_answer(self, answer_number):

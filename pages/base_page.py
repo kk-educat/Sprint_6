@@ -18,13 +18,10 @@ class BasePage:
     
     # входной параметр locator должен быть кортежем из двух элементов
     def find_locator_and_wait_clickability(self, locator):
-        return WebDriverWait(self.driver, 3).until(ec.element_to_be_clickable(locator))
+        return WebDriverWait(self.driver, 5).until(ec.element_to_be_clickable(locator))
 
     def scroll_to_element(self, element):
         self.driver.execute_script("arguments[0].scrollIntoView();", element)
-
-    def js_click_on_element(self, element):
-        self.driver.execute_script("arguments[0].click();", element)
 
     @allure.step('Кликаем по логотипу Яндекса в шапке страницы')
     def click_yandex_logo(self):

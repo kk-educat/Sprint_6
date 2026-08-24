@@ -1,4 +1,3 @@
-from selenium.common.exceptions import ElementClickInterceptedException
 import allure
 
 import locators.main_page_locators as mp_locators
@@ -43,11 +42,10 @@ class MainPage(BasePage):
 
     @allure.step('Открываем ответ нажатием на вопрос')
     def click_question(self, question_number):
-        question = self.driver.find_element(mp_locators.QUESTION[0], mp_locators.QUESTION[1].format(question_number))
-        try:
-            question.click() # пытаемся кликнуть по вопросу
-        except ElementClickInterceptedException:
-            self.js_click_on_element(question) # если не получилось, кликаем через java script
+        # ожидаем когда вопрос будет кликабельным
+        question = self.find_locator_and_wait_clickability((mp_locators.QUESTION[0], mp_locators.QUESTION[1].format(question_number)))
+        # кликаем по вопросу, чтобы открыть ответ
+        question.click()
 
     @allure.step('Ожидаем, когда текст ответа будет виден на странице')
     def wait_answer(self, answer_number):

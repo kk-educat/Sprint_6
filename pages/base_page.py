@@ -23,6 +23,15 @@ class BasePage:
     def scroll_to_element(self, element):
         self.driver.execute_script("arguments[0].scrollIntoView();", element)
 
+    def click_if_present(self, locator):
+        # вместо find_element используем find_elements, который при отсутствии элемента
+        # возвращает пустой список, а не исключение
+        elements = self.driver.find_elements(*locator)
+        # если список найденных элементов не пустой, кликаем по первому в списке
+        # (сделано допущение, что на странице может быть только один элемент)
+        if elements:
+            elements[0].click()
+
     @allure.step('Кликаем по логотипу Яндекса в шапке страницы')
     def click_yandex_logo(self):
         # при вызове метода find_element производится распаковка локатора на отдельные элементы при помощи *

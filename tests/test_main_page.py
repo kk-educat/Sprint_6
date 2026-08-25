@@ -26,6 +26,10 @@ class TestMainPage:
     @classmethod
     def setup_class(cls):
         cls.driver = webdriver.Firefox()
+        # закрываем окно-предупреждение о сборе cookies
+        main_page = MainPage(cls.driver)
+        main_page.open()
+        main_page.accept_cookies()
 
     @allure.title('Проверка текста ответа при нажатии на вопрос №{question_number} в разделе Вопросы о важном')
     @pytest.mark.parametrize('question_number, expected_answer', QUESTION_TEST_DATA)

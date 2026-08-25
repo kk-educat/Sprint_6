@@ -28,8 +28,7 @@ class MainPage(BasePage):
 
     @allure.step('Закрываем всплывающее окно-предупреждение о сборе cookies')
     def accept_cookies(self):
-        cookies_btn = self.find_locator_and_wait_visibility(mp_locators.COOKIES_BUTTON)
-        cookies_btn.click()
+        self.click_if_present(mp_locators.COOKIES_BUTTON)
 
     @allure.step('Ожидаем, когда страница загрузится и вопрос появится на странице')
     def wait_question(self, question_number):

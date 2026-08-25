@@ -26,15 +26,10 @@ class TestOrderPage:
     @classmethod
     def setup_class(cls):
         cls.driver = webdriver.Firefox()
-        # закрываем окне-предупреждение о сборе cookies
-        try:
-            main_page = MainPage(cls.driver)
-            main_page.open()
-            main_page.accept_cookies()
-        except Exception:
-            cls.driver.quit()
-            # пробрасываем исключение дальше, чтобы тесты не запустились на сломанном окружении
-            raise
+        # закрываем окно-предупреждение о сборе cookies
+        main_page = MainPage(cls.driver)
+        main_page.open()
+        main_page.accept_cookies()
 
     @pytest.mark.parametrize('locator, test_data, where', PARAM_DATA)
     def test_making_order_success(self, locator, test_data, where):
